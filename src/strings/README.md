@@ -8,6 +8,7 @@ After editing localizations, please run `make` and commit its changes.
 <!--table-->
 | code | CBE* | CBC** |
 |------|------|-------|
+| kab  | 100% | 102.40% |
 | ukr  | 100% | 101.41% |
 | eng  | 100% | 100.00% |
 | arg  | 99% | 110.66% |

@@ -178,6 +178,7 @@ const iso639Codes: Readonly<Record<string, string>> = {
   ita: 'it',
   jav: 'jv',
   jpn: 'ja',
+  kab: 'kab',
   kal: 'kl',
   kan: 'kn',
   kas: 'ks',

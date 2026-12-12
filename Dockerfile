@@ -32,12 +32,12 @@ RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab-eng.git 
     && git -C /opt/apertium-kab-eng checkout "$KAB_ENG_COMMIT" \
     && sed -i 's/apertium-tagger -u 2 -g/apertium-tagger -g/' /opt/apertium-kab-eng/modes.xml \
     && cd /opt/apertium-kab-eng && autoreconf -fvi && ./configure --prefix=/usr \
-    && make -j"$(nproc)" && make install \
-    && printf '\n# ca-oc@aran\n' >> /usr/share/apertium/modes/kab-eng.mode
+    && make -j"$(nproc)" && make install
 
 # Install the official APy server and build its language-name database.
 RUN git clone --depth=1 https://github.com/apertium/apertium-apy.git /opt/apertium-apy \
     && cd /opt/apertium-apy && make langNames.db \
+    && sed -i "s/if 'ca-oc@aran' in mode_str:/if os.path.basename(mode_path) == 'kab-eng.mode' or 'ca-oc@aran' in mode_str:/" apertium_apy/utils/translation.py \
     && python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir 'tornado>=4.2,<7' \
     && /opt/venv/bin/pip install --no-cache-dir .
@@ -54,6 +54,9 @@ RUN set -eux; \
     APY_PID=$!; \
     for i in $(seq 1 60); do curl --fail --silent http://127.0.0.1:2737/list >/dev/null && break; sleep 1; done; \
     curl --fail --silent http://127.0.0.1:2737/list >/dev/null; \
+    curl --fail --silent --show-error \
+      --data 'langpair=kab%7Ceng&q=Azul' \
+      http://127.0.0.1:2737/translate | grep -q '"responseStatus": 200'; \
     BUILD_APY_URL=http://127.0.0.1:2737 yarn build --prod; \
     kill "$APY_PID" 2>/dev/null || true
 

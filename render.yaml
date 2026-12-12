@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: apertium-kab-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /apy/list
+    autoDeploy: true

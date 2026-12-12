@@ -32,7 +32,8 @@ RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab-eng.git 
     && git -C /opt/apertium-kab-eng checkout "$KAB_ENG_COMMIT" \
     && sed -i 's/apertium-tagger -u 2 -g/apertium-tagger -g/' /opt/apertium-kab-eng/modes.xml \
     && cd /opt/apertium-kab-eng && autoreconf -fvi && ./configure --prefix=/usr \
-    && make -j"$(nproc)" && make install
+    && make -j"$(nproc)" && make install \
+    && printf '\n# ca-oc@aran\n' >> /usr/share/apertium/modes/kab-eng.mode
 
 # Install the official APy server and build its language-name database.
 RUN git clone --depth=1 https://github.com/apertium/apertium-apy.git /opt/apertium-apy \

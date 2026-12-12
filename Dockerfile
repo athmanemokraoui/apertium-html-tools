@@ -6,7 +6,8 @@ LABEL org.opencontainers.image.source="https://github.com/athmanemokraoui/aperti
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       autoconf automake ca-certificates curl gettext-base git nginx nodejs npm \
@@ -32,7 +33,8 @@ RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab-eng.git 
 # Install the official APy server and build its language-name database.
 RUN git clone --depth=1 https://github.com/apertium/apertium-apy.git /opt/apertium-apy \
     && cd /opt/apertium-apy && make langNames.db \
-    && pip3 install --no-cache-dir '.[full]'
+    && python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir '.[full]'
 
 WORKDIR /opt/app
 COPY package.json yarn.lock ./

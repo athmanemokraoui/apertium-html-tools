@@ -47,10 +47,10 @@ COPY . ./
 RUN set -eux; \
     apertium-apy /usr/share/apertium/modes --port 2737 >/tmp/apy-build.log 2>&1 & \
     APY_PID=$!; \
-    for i in $$(seq 1 60); do curl --fail --silent http://127.0.0.1:2737/list >/dev/null && break; sleep 1; done; \
+    for i in $(seq 1 60); do curl --fail --silent http://127.0.0.1:2737/list >/dev/null && break; sleep 1; done; \
     curl --fail --silent http://127.0.0.1:2737/list >/dev/null; \
     BUILD_APY_URL=http://127.0.0.1:2737 yarn build --prod; \
-    kill "$${APY_PID}" 2>/dev/null || true
+    kill "$APY_PID" 2>/dev/null || true
 
 COPY render/nginx.conf.template /opt/nginx.conf.template
 COPY render/entrypoint.sh /opt/entrypoint.sh

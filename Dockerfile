@@ -35,7 +35,7 @@ RUN git clone --depth=1 https://github.com/apertium/apertium-apy.git /opt/aperti
     && cd /opt/apertium-apy && make langNames.db \
     && python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir 'tornado>=4.2,<7' \
-    && /opt/venv/bin/pip install --no-cache-dir '.[full]'
+    && /opt/venv/bin/pip install --no-cache-dir .
 
 WORKDIR /opt/app
 COPY package.json yarn.lock ./

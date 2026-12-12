@@ -24,9 +24,13 @@ RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab.git /opt
     && cd /opt/apertium-kab && autoreconf -fvi && ./configure --prefix=/usr \
     && make -j"$(nproc)" && make install
 
+# The kab-eng mode shipped in this commit uses `-u 2`, which leaves the
+# persistent APy pipeline waiting instead of emitting its NUL-delimited
+# response. Keep the linguistic files, but use the working tagger command.
 RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab-eng.git /opt/apertium-kab-eng \
     && git -C /opt/apertium-kab-eng fetch --depth=1 origin "$KAB_ENG_COMMIT" \
     && git -C /opt/apertium-kab-eng checkout "$KAB_ENG_COMMIT" \
+    && sed -i 's/apertium-tagger -u 2 -g/apertium-tagger -g/' /opt/apertium-kab-eng/modes.xml \
     && cd /opt/apertium-kab-eng && autoreconf -fvi && ./configure --prefix=/usr \
     && make -j"$(nproc)" && make install
 

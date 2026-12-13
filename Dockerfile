@@ -15,21 +15,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && npm install --global yarn@1.22.22 \
     && rm -rf /var/lib/apt/lists/*
 
-# Compile the Kabyle morphology and the Kabyle-English transfer pair.
-ARG KAB_COMMIT=5c1da0b554eeccaf28e5111381ca86c1a2ad8c32
-ARG KAB_ENG_COMMIT=7036835d7d71b79997c2a4be9da0708f6b92b0a3
-RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab.git /opt/apertium-kab \
-    && git -C /opt/apertium-kab fetch --depth=1 origin "$KAB_COMMIT" \
-    && git -C /opt/apertium-kab checkout "$KAB_COMMIT" \
+# Compile the Kabyle morphology (latest master) and the Kabyle-English transfer pair (latest main).
+RUN git clone --depth=1 --branch master https://github.com/athmanemokraoui/apertium-kab.git /opt/apertium-kab \
     && cd /opt/apertium-kab && autoreconf -fvi && ./configure --prefix=/usr \
     && make -j"$(nproc)" && make install
 
-# The kab-eng mode shipped in this commit uses `-u 2`, which leaves the
-# persistent APy pipeline waiting instead of emitting its NUL-delimited
-# response. Keep the linguistic files, but use the working tagger command.
-RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab-eng.git /opt/apertium-kab-eng \
-    && git -C /opt/apertium-kab-eng fetch --depth=1 origin "$KAB_ENG_COMMIT" \
-    && git -C /opt/apertium-kab-eng checkout "$KAB_ENG_COMMIT" \
+# The kab-eng mode uses `-u 2`, which leaves the persistent APy pipeline waiting
+# instead of emitting its NUL-delimited response. Strip `-u 2` so APy handles it directly.
+RUN git clone --depth=1 --branch main https://github.com/athmanemokraoui/apertium-kab-eng.git /opt/apertium-kab-eng \
     && sed -i 's/apertium-tagger -u 2 -g/apertium-tagger -g/' /opt/apertium-kab-eng/modes.xml \
     && cd /opt/apertium-kab-eng && autoreconf -fvi && ./configure --prefix=/usr \
     && make -j"$(nproc)" && make install
@@ -37,7 +30,6 @@ RUN git clone --depth=1 https://github.com/athmanemokraoui/apertium-kab-eng.git 
 # Install the official APy server and build its language-name database.
 RUN git clone --depth=1 https://github.com/apertium/apertium-apy.git /opt/apertium-apy \
     && cd /opt/apertium-apy && make langNames.db \
-    && sed -i "s/if 'ca-oc@aran' in mode_str:/if os.path.basename(mode_path) == 'kab-eng.mode' or 'ca-oc@aran' in mode_str:/" apertium_apy/utils/translation.py \
     && python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir 'tornado>=4.2,<7' \
     && /opt/venv/bin/pip install --no-cache-dir .

@@ -12,6 +12,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && apt-get install -y --no-install-recommends \
       autoconf automake ca-certificates curl gettext-base git nginx nodejs npm \
       python3-pip python3-venv apertium-all-dev apertium-eng \
+      apertium-cat apertium-oci apertium-fra apertium-bre \
+      apertium-fra-eng apertium-eng-cat apertium-fra-cat \
+      apertium-oci-cat apertium-oci-fra apertium-br-fr \
     && npm install --global yarn@1.22.22 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -49,6 +52,16 @@ RUN set -eux; \
     curl --fail --silent --show-error \
       --data 'langpair=kab%7Ceng&q=Azul' \
       http://127.0.0.1:2737/translate | grep -q '"responseStatus": 200'; \
+    for pair in 'eng|fra' 'fra|eng' 'eng|cat' 'cat|eng' 'fra|cat' 'cat|fra' 'oci|cat' 'cat|oci' 'oci|fra' 'fra|oci' 'bre|fra'; do \
+      curl --fail --silent --show-error --max-time 60 \
+        --data-urlencode "langpair=$pair" --data 'q=test' \
+        http://127.0.0.1:2737/translate | grep -q '"responseStatus": 200'; \
+    done; \
+    for chain in 'kab|cat' 'bre|kab'; do \
+      curl --fail --silent --show-error --max-time 120 \
+        --data-urlencode "langpairs=$chain" --data 'q=test' \
+        http://127.0.0.1:2737/translateChain | grep -q '"responseStatus": 200'; \
+    done; \
     BUILD_APY_URL=http://127.0.0.1:2737 yarn build --prod; \
     kill "$APY_PID" 2>/dev/null || true
 

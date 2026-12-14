@@ -257,7 +257,19 @@ const Translator = ({ mode: initialMode }: { mode?: Mode }): React.ReactElement 
 
   const [selectedPrefs, setSelectedPrefs] = useLocalStorage<Record<string, PairPrefValues>>('translationPrefs', {});
 
-  const pairs = translationChaining && mode === Mode.Text ? ChainedPairs : DirectPairs;
+  const requestedPair = getUrlParam(history.location.search, pairUrlParam);
+  const [requestedSrc, requestedTgt] = requestedPair ? requestedPair.split('-', 2).map(toAlpha3Code) : [];
+
+  const urlPairSupportsChaining = Boolean(
+    config.translationChaining &&
+      mode === Mode.Text &&
+      requestedSrc &&
+      requestedTgt &&
+      isPair(ChainedPairs, requestedSrc, requestedTgt),
+  );
+
+  const useTranslationChaining = translationChaining || urlPairSupportsChaining;
+  const pairs = useTranslationChaining && mode === Mode.Text ? ChainedPairs : DirectPairs;
 
   let urlSrcLang = null;
   let urlTgtLang: string | null = null;
@@ -312,7 +324,15 @@ const Translator = ({ mode: initialMode }: { mode?: Mode }): React.ReactElement 
                 {(mode === Mode.Text || !mode) && (
                   <>
                     <TextTranslationForm
-                      {...{ instantTranslation, markUnknown, setLoading, srcLang, tgtLang, pairPrefs }}
+                      {...{
+                        instantTranslation,
+                        markUnknown,
+                        translationChaining: useTranslationChaining,
+                        setLoading,
+                        srcLang,
+                        tgtLang,
+                        pairPrefs,
+                      }}
                     />
                     <Row className="mt-2 mb-3">
                       <Col className="d-flex d-sm-block flex-wrap translation-modes" md="6" xs="12">

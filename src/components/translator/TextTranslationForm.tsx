@@ -34,6 +34,7 @@ export type Props = {
   tgtLang: string;
   instantTranslation: boolean;
   markUnknown: boolean;
+  translationChaining?: boolean;
   pairPrefs: PairPrefValues;
   setLoading: (loading: boolean) => void;
 };
@@ -42,6 +43,7 @@ const TextTranslationForm = ({
   srcLang,
   tgtLang,
   markUnknown,
+  translationChaining = false,
   instantTranslation,
   pairPrefs,
   setLoading,
@@ -80,7 +82,7 @@ const TextTranslationForm = ({
 
   const translate = React.useCallback(
     (force = false) => {
-      const translationProps: Record<string, unknown> = { srcLang, tgtLang, markUnknown, prefs };
+      const translationProps: Record<string, unknown> = { srcLang, tgtLang, markUnknown, prefs, translationChaining };
       const { current } = previousTranslationProps;
       previousTranslationProps.current = translationProps;
 
@@ -102,12 +104,17 @@ const TextTranslationForm = ({
       translationRef.current = null;
 
       trackEvent({ category: 'translator', action: 'translate', name: `${srcLang}-${tgtLang}`, value: srcText.length });
-      const [ref, request] = apyFetch('translate', {
-        q: srcText,
-        langpair: `${srcLang}|${tgtLang}`,
-        markUnknown: markUnknown ? 'yes' : 'no',
-        prefs,
-      });
+      const [ref, request] = translationChaining
+        ? apyFetch('translateChain', {
+            q: srcText,
+            langpairs: `${srcLang}|${tgtLang}`,
+          })
+        : apyFetch('translate', {
+            q: srcText,
+            langpair: `${srcLang}|${tgtLang}`,
+            markUnknown: markUnknown ? 'yes' : 'no',
+            prefs,
+          });
       translationRef.current = ref;
       setLoading(true);
 
@@ -130,7 +137,7 @@ const TextTranslationForm = ({
         }
       })();
     },
-    [apyFetch, markUnknown, prefs, setLoading, srcLang, srcText, tgtLang, trackEvent],
+    [apyFetch, markUnknown, prefs, setLoading, srcLang, srcText, tgtLang, trackEvent, translationChaining],
   );
 
   const translationTimer = React.useRef<number | null>(null);

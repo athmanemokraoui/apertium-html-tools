@@ -1,5 +1,8 @@
 
 FROM ghcr.io/apertium/base:latest
+# For fully reproducible builds, pin the base image by digest instead of :latest
+# (docker pull ghcr.io/apertium/base:latest, then docker image inspect to read the
+# digest, then FROM ghcr.io/apertium/base@sha256:...).
 
 LABEL org.opencontainers.image.title="Apertium Kabyle demo"
 LABEL org.opencontainers.image.source="https://github.com/kabyle-specs/apertium-html-tools"
@@ -27,10 +30,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Build Kabyle morphology
 # --------------------------------------------------
 
-RUN git clone --depth=1 --branch master \
-      https://github.com/athmanemokraoui/apertium-kab.git \
+# Commits pinned on 2026-12-16; bump them deliberately.
+RUN git clone https://github.com/athmanemokraoui/apertium-kab.git \
       /opt/apertium-kab \
-    && cd /opt/apertium-kab \
+    && git -C /opt/apertium-kab checkout 9318236b8b20ebd9b2da6987ba536d7c15ded790 \
     && autoreconf -fvi \
     && ./configure --prefix=/usr \
     && make -j"$(nproc)" \
@@ -40,9 +43,9 @@ RUN git clone --depth=1 --branch master \
 # Build Kabyle-English pair
 # --------------------------------------------------
 
-RUN git clone --depth=1 --branch main \
-      https://github.com/athmanemokraoui/apertium-kab-eng.git \
+RUN git clone https://github.com/athmanemokraoui/apertium-kab-eng.git \
       /opt/apertium-kab-eng \
+    && git -C /opt/apertium-kab-eng checkout c5d994fc547c0f30f88225a9534aabbba1e2623f \
     && sed -i 's/apertium-tagger -u 2 -g/apertium-tagger -g/' \
       /opt/apertium-kab-eng/modes.xml \
     && cd /opt/apertium-kab-eng \
@@ -55,13 +58,13 @@ RUN git clone --depth=1 --branch main \
 # Install APy
 # --------------------------------------------------
 
-RUN git clone --depth=1 \
-      https://github.com/apertium/apertium-apy.git \
+RUN git clone https://github.com/apertium/apertium-apy.git \
       /opt/apertium-apy \
+    && git -C /opt/apertium-apy checkout d9b02fbfb02fad4bbdcf6f7b43ae5d66ceee988e \
     && cd /opt/apertium-apy \
     && make langNames.db \
     && python3 -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir 'tornado>=4.2,<7' \
+    && /opt/venv/bin/pip install --no-cache-dir 'tornado>=4.2,<7' 'lxml' \
     && /opt/venv/bin/pip install --no-cache-dir .
 
 # --------------------------------------------------

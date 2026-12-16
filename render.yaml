@@ -3,6 +3,7 @@ services:
     name: apertium-kab-demo
     runtime: docker
     plan: free
+    # Pour 2 Go de RAM (1 CPU, service facturé) : remplacer la ligne par "plan: 1c-2g".
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /apy/list

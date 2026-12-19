@@ -11,7 +11,7 @@ import classNames from 'classnames';
 
 import { DetectCompleteEvent, DetectEvent, NamedLangs, Pairs, SrcLangs, TgtLangs, isPair } from '.';
 import WithSortedLanguages, { ChildProps } from './WithSortedLanguages';
-import { isVariant, langDirection } from '../../util/languages';
+import { isVariant, langDirection, langFamily, languageFamilies } from '../../util/languages';
 import { LocaleContext } from '../../context';
 import { useLocalization } from '../../util/localization';
 
@@ -207,8 +207,22 @@ const LangsDropdown = ({
     const numLang = langsPerCol * i;
     const langElems: Array<React.ReactElement> = [];
 
+    let lastFamily: string | null = null;
     for (let j = numLang; j < langs.length && j < numLang + langsPerCol; j++) {
       const [code, name] = langs[j];
+      const familyId = langFamily(code);
+      if (familyId && familyId !== lastFamily) {
+        langElems.push(
+          <div
+            className="language-family-header text-muted small font-weight-bold px-2 pt-1"
+            key={`family-${familyId}-${i}-${j}`}
+            role="presentation"
+          >
+            {languageFamilies[familyId].label}
+          </div>,
+        );
+      }
+      lastFamily = familyId;
       const valid = !validLang || validLang(code);
       langElems.push(
         <button

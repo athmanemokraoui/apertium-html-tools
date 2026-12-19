@@ -1,4 +1,4 @@
-import { isVariant, langDirection, parentLang, toAlpha2Code, toAlpha3Code } from '../languages';
+import { isVariant, langDirection, langFamily, parentLang, toAlpha2Code, toAlpha3Code } from '../languages';
 
 describe('toAlpha2Code', () => {
   it.each([
@@ -40,4 +40,19 @@ describe('isVariant', () => {
     ['eng', false],
     ['eng_US', true],
   ])('maps %s to %s', (lang, variant) => expect(isVariant(lang)).toBe(variant));
+});
+
+describe('langFamily', () => {
+  it.each([
+    ['kab', 'ber'],
+    ['kab_Latn', 'ber'],
+    ['kab_Tfng', 'ber'],
+    ['shy', 'ber'],
+    ['shi', 'ber'],
+    ['rif', 'ber'],
+    ['zgh', 'ber'],
+    ['tzm', 'ber'],
+    ['eng', null],
+    ['fra', null],
+  ])('maps %s to %s', (lang, family) => expect(langFamily(lang)).toBe(family));
 });

@@ -346,3 +346,27 @@ export const langDirection = (code: string): string => {
 export const parentLang = (code: string): string => code.split(variantSeperator, 2)[0];
 
 export const isVariant = (code: string): boolean => code.includes(variantSeperator);
+
+export type LanguageFamily = {
+  label: string;
+  members: ReadonlySet<string>;
+  translatable: false;
+};
+
+export const languageFamilies: Record<string, LanguageFamily> = {
+  ber: {
+    label: 'Tamazight',
+    members: new Set(['kab', 'shy', 'shi', 'rif', 'zgh', 'tzm']),
+    translatable: false,
+  },
+};
+
+export const langFamily = (code: string): string | null => {
+  const base = parentLang(toAlpha3Code(code));
+  for (const [id, family] of Object.entries(languageFamilies)) {
+    if (family.members.has(base)) {
+      return id;
+    }
+  }
+  return null;
+};

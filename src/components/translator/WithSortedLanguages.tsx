@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { NamedLangs, Pairs, isPair } from '.';
 
-import { isVariant, parentLang, toAlpha2Code, variantSeperator } from '../../util/languages';
+import { isVariant, langFamily, languageFamilies, parentLang, toAlpha2Code, variantSeperator } from '../../util/languages';
 import { LocaleContext } from '../../context';
 import { useLocalization } from '../../util/localization';
 
@@ -35,6 +35,13 @@ const WithSortedLanguages = ({ pairs, srcLang, srcLangs, tgtLangs, children }: P
       } else if (bVariant && bParent === a) {
         return -1;
       } else {
+        const aFamily = langFamily(aParent),
+          bFamily = langFamily(bParent);
+        if (aFamily !== bFamily) {
+          const aKey = aFamily ? languageFamilies[aFamily].label : tLang(aParent);
+          const bKey = bFamily ? languageFamilies[bFamily].label : tLang(bParent);
+          return collator.compare(aKey, bKey);
+        }
         return collator.compare(tLang(aParent), tLang(bParent));
       }
     },

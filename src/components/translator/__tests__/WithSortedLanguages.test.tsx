@@ -107,3 +107,16 @@ describe('target language sorting', () => {
     }
   });
 });
+
+describe('language family grouping', () => {
+  it('keeps Amazigh (ber) members adjacent in source language sorting', () => {
+    const [sortedSrcLangs] = getSortedLangs({
+      pairs: {},
+      srcLang: 'eng',
+      srcLangs: new Set(['kab', 'eng', 'zgh', 'cat', 'rif']),
+      tgtLangs: new Set(),
+    });
+    const berIndices = ['kab', 'rif', 'zgh'].map((code) => sortedSrcLangs.indexOf(code));
+    expect(Math.max(...berIndices) - Math.min(...berIndices)).toBe(2);
+  });
+});

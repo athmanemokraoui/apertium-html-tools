@@ -2,19 +2,21 @@ import { Config, Mode } from './src/types';
 
 export default {
   defaultLocale: 'eng',
-  htmlUrl: 'https://beta.apertium.org/',
-  apyURL: 'https://beta.apertium.org/apy',
+  htmlUrl: '/',
+  // The browser reaches APy through the same-origin reverse proxy configured by Render.
+  // build.ts may override this URL only while generating the static bundle.
+  apyURL: '/apy',
 
   defaultMode: Mode.Translation,
   enabledModes: new Set([Mode.Translation, Mode.Analysis, Mode.Generation, Mode.Sandbox]),
   translationChaining: true,
 
-  subtitle: 'Beta',
-  subtitleColor: 'rgb(220, 41, 38)',
+  subtitle: 'Kabyle demo',
+  subtitleColor: 'rgb(31, 111, 235)',
 
   stringReplacements: {
-    '{{maintainer}}': "<a href='https://wiki.apertium.org/wiki/Apertium' target='_blank' rel='noopener'>Apertium</a>",
-    '{{more_languages}}': "<a href='https://beta.apertium.org' rel='noreferrer'  target='_blank'>beta.apertium.org</a>",
+    '{{maintainer}}': "<a href='https://github.com/athmanemokraoui' target='_blank' rel='noopener'>Athmane Mokraoui</a>",
+    '{{more_languages}}': "<a href='https://github.com/athmanemokraoui/apertium-html-tools' rel='noreferrer' target='_blank'>Source du projet</a>",
   },
   showMoreLanguagesLink: false,
 } as Config;

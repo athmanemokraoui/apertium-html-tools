@@ -11,7 +11,7 @@ import classNames from 'classnames';
 
 import { DetectCompleteEvent, DetectEvent, NamedLangs, Pairs, SrcLangs, TgtLangs, isPair } from '.';
 import WithSortedLanguages, { ChildProps } from './WithSortedLanguages';
-import { isVariant, langDirection } from '../../util/languages';
+import { isVariant, langDirection, langFamily, languageFamilies } from '../../util/languages';
 import { LocaleContext } from '../../context';
 import { useLocalization } from '../../util/localization';
 
@@ -76,6 +76,38 @@ const TranslateButton = (props: { loading: boolean; onTranslate: () => void } & 
   );
 };
 
+const renderGroupedOptions = (
+  langs: NamedLangs,
+  renderOption: (code: string, name: string) => React.ReactElement,
+): Array<React.ReactElement> => {
+  const elements: Array<React.ReactElement> = [];
+  let i = 0;
+
+  while (i < langs.length) {
+    const [code, name] = langs[i];
+    const familyId = langFamily(code);
+
+    if (familyId) {
+      const groupOptions: Array<React.ReactElement> = [];
+      while (i < langs.length && langFamily(langs[i][0]) === familyId) {
+        const [memberCode, memberName] = langs[i];
+        groupOptions.push(renderOption(memberCode, memberName));
+        i++;
+      }
+      elements.push(
+        <optgroup key={`family-${familyId}-${i}`} label={languageFamilies[familyId].label}>
+          {groupOptions}
+        </optgroup>,
+      );
+    } else {
+      elements.push(renderOption(code, name));
+      i++;
+    }
+  }
+
+  return elements;
+};
+
 const MobileLanguageSelector = ({
   pairs,
   srcLang,
@@ -115,7 +147,7 @@ const MobileLanguageSelector = ({
         <option disabled={!detectLangEnabled} key={detectKey} value={detectKey}>
           {detectedLang ? `${tLang(detectedLang)} - ${t('detected')}` : t('Detect_Language')}
         </option>
-        {srcLangs.map(([code, name]) => (
+        {renderGroupedOptions(srcLangs, (code, name) => (
           <option disabled={pairs[srcLang].size === 0} key={code} value={code}>
             {name}
           </option>
@@ -128,7 +160,7 @@ const MobileLanguageSelector = ({
   const tgtLangOptions = React.useMemo(
     () => (
       <>
-        {tgtLangs.map(([code, name]) => (
+        {renderGroupedOptions(tgtLangs, (code, name) => (
           <option disabled={!isPair(pairs, srcLang, code)} key={code} value={code}>
             {name}
           </option>
@@ -207,8 +239,22 @@ const LangsDropdown = ({
     const numLang = langsPerCol * i;
     const langElems: Array<React.ReactElement> = [];
 
+    let lastFamily: string | null = null;
     for (let j = numLang; j < langs.length && j < numLang + langsPerCol; j++) {
       const [code, name] = langs[j];
+      const familyId = langFamily(code);
+      if (familyId && familyId !== lastFamily) {
+        langElems.push(
+          <div
+            className="language-family-header text-muted small font-weight-bold px-2 pt-1"
+            key={`family-${familyId}-${i}-${j}`}
+            role="presentation"
+          >
+            {languageFamilies[familyId].label}
+          </div>,
+        );
+      }
+      lastFamily = familyId;
       const valid = !validLang || validLang(code);
       langElems.push(
         <button

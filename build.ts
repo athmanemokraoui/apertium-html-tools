@@ -14,11 +14,12 @@ const prod = process.argv.includes('--prod');
 const watch = process.argv.includes('--watch');
 
 const { allowedLangs, allowedVariants, defaultLocale } = Config;
+const buildApyURL = process.env.BUILD_APY_URL || Config.apyURL;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const apyGet = async (path: string, params: unknown = {}): Promise<AxiosResponse<any>> =>
   await axios({
-    url: `${Config.apyURL}/${path}`,
+    url: `${buildApyURL}/${path}`,
     params,
     validateStatus: (status) => status === 200,
   });
@@ -78,7 +79,7 @@ const Plugin = {
       if (axios.isAxiosError(error)) {
         message = error.message;
       }
-      throw new Error(`Failed to fetch data from APy (${Config.apyURL}): ${message}`);
+      throw new Error(`Failed to fetch data from APy (${buildApyURL}): ${message}`);
     }
 
     const pairs = (
